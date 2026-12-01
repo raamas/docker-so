@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Monitor del Sistema</title>
+<style>
+  body { font-family: system-ui; background:#0f172a; color:#e2e8f0; max-width:700px; margin:40px auto; }
+  .card { background:#1e293b; padding:16px; border-radius:12px; margin-bottom:14px; }
+  .bar { background:#334155; border-radius:8px; height:18px; overflow:hidden; }
+  .fill { height:100%; background:#22c55e; width:0; transition:width .5s; }
+  h1 { color:#ef4444; }
+</style>
+</head>
+<body>
+<h1>Monitor de recursos</h1>
+<div class="card"><b>CPU</b> <span id="cpu"></span><div class="bar"><div class="fill" id="cpuBar"></div></div></div>
+<div class="card"><b>RAM</b> <span id="ram"></span><div class="bar"><div class="fill" id="ramBar"></div></div></div>
+<div class="card"><b>Disco</b> <span id="disk"></span><div class="bar"><div class="fill" id="diskBar"></div></div></div>
+<div class="card"><b>Sistema:</b> <span id="os"></span><br><b>Uptime:</b> <span id="up"></span> min</div>
+<div class="card"><b>Top procesos (RAM)</b><ul id="procs"></ul></div>
+<script>
+async function update() {
+  const d = await (await fetch('/api/stats')).json();
+  cpu.textContent = d.cpu + '% (' + d.cpu_cores + ' núcleos)';
+  cpuBar.style.width = d.cpu + '%';
+  ram.textContent = d.ram_used_gb + ' / ' + d.ram_total_gb + ' GB';
+  ramBar.style.width = d.ram_percent + '%';
+  disk.textContent = d.disk_percent + '%';
+  diskBar.style.width = d.disk_percent + '%';
+  os.textContent = d.os; up.textContent = d.uptime_min;
+  procs.innerHTML = d.procesos.map(p => `<li>${p.name} — ${p.memory_percent.toFixed(1)}%</li>`).join('');
+}
+update(); setInterval(update, 2000);
+</script>
+</body>
+</html>
